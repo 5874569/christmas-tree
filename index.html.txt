@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粒子圣诞树</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: #0a0a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <canvas id="treeCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, center, time = 0;
+        const snowflakes = Array.from({ length: 200 }, () => ({
+            x: Math.random(), y: Math.random(),
+            speed: 0.01 + Math.random() * 0.03,
+            size: 1 + Math.random() * 2
+        }));
+        const starTrails = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            center = { x: width / 2, y: height * 0.55 };
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function drawSnow() {
+            snowflakes.forEach(flake => {
+                const x = flake.x * width;
+                const y = (flake.y + time * flake.speed) % 1 * height;
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.beginPath();
+                ctx.arc(x, y, flake.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawStar(cx, cy, r, rot, glow) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const outerAngle = (i * 2 * Math.PI / 5) - Math.PI / 2;
+                const innerAngle = outerAngle + Math.PI / 5;
+                ctx.lineTo(Math.cos(outerAngle) * r, Math.sin(outerAngle) * r);
+                ctx.lineTo(Math.cos(innerAngle) * r * 0.4, Math.sin(innerAngle) * r * 0.4);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#ffdd00';
+            ctx.shadowColor = '#ffdd00';
+            ctx.shadowBlur = glow;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function updateStarTrails(sx, sy) {
+            starTrails.push({ x: sx, y: sy, alpha: 1 });
+            for (let i = starTrails.length - 1; i >= 0; i--) {
+                const t = starTrails[i];
+                t.alpha -= 0.025;
+                if (t.alpha <= 0) {
+                    starTrails.splice(i, 1);
+                    continue;
+                }
+                ctx.fillStyle = `rgba(255, 221, 0, ${t.alpha})`;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, 3 * t.alpha, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawTree() {
+            const layers = 7;
+            const starY = center.y - 198;
+            const starGlow = 12 + Math.sin(time * 4) * 6;
+            drawStar(center.x, starY, 16, time * 0.3, starGlow);
+            updateStarTrails(center.x, starY);
+
+            for (let layer = 0; layer < layers; layer++) {
+                const layerY = center.y - 180 + layer * 50;
+                const layerWidth = 130 - layer * 13;
+                const particleCount = 40 + layer * 12;
+                for (let i = 0; i < particleCount; i++) {
+                    const angle = (i / particleCount) * Math.PI * 2 + time * 0.4;
+                    const offsetX = Math.cos(angle) * layerWidth * (0.5 + Math.sin(time + layer) * 0.15);
+                    const offsetY = Math.sin(i * 0.3 + time) * 6;
+                    const x = center.x + offsetX;
+                    const y = layerY + offsetY;
+                    let color;
+                    const rand = Math.random();
+                    if (rand > 0.92) color = '#ffd700';
+                    else if (rand > 0.85) color = '#ff4444';
+                    else if (rand > 0.78) color = '#4488ff';
+                    else color = `rgb(20, ${80 + Math.random() * 50}, 30)`;
+                    ctx.fillStyle = color;
+                    ctx.shadowBlur = 0;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 1.8 + Math.random(), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.fillStyle = '#7a3c20';
+            ctx.fillRect(center.x - 14, center.y + 120, 28, 55);
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            time += 0.016;
+            drawSnow();
+            drawTree();
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
