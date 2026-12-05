@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粒子圣诞树</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: #0a0a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <canvas id="treeCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = innerWidth;
+        画布.高度 = 内高;
+
+        班级 粒子 {
+            constructor(x,y,vx,vy,r,color){
+                this.x=x;
+                this.y=y;
+                this.vx=vx;
+                this.vy=vy;
+                this.r=r;
+                this.color=color;
+                this.trail=[];
+            }
+            update(){
+                this.trail.push({x:this.x,y:this.y});
+                if(this.trail.length>8) this.trail.shift();
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+            draw(){
+                for(let i=0;i<this.trail.length;i++){
+                    const p=this.trail[i];
+                    ctx.fillStyle=`rgba(255,215,0,${i/this.trail.length*0.6})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x,p.y,this.r*i/this.trail.length,0,Math.PI*2);
+                    ctx.fill();
+                }
+                上下文.填充样式=这个.颜色;
+                上下文.开始路径();
+                上下文.弧(这个.x,这个.y,这个.r,0,数学.PI*2);
+                上下文.填充();
+            }
+        }
+
+        让 星表=[];
+        为了(让 我=0;我<40;i++){
+            常量 一个 = 数学.PI*2*我/40;
+            星表.推动(新 粒子(
+                画布.宽度/2,画布.高度/2-160,
+                数学.余弦(一个)*1.8,数学.罪过(一个)*1.2,
+                3.5,"#ffdd44"
+            ));
+        }
+
+        让 雪=[];
+        为了(让 我=0;我<80;我++){
+            雪.推动({
+                x:数学.随机()*画布.宽度,
+                y:数学.随机()*画布.高度,
+                你们:0.6+数学.随机()*1.2,
+                vx:-0.3+数学.随机()*0.6,
+                r:1+数学.随机()*2
+            })
+        }
+
+        函数 drawTree(){
+            常量 cx=画布.宽度/2;
+            让 h=220;
+            为了(让 k=0;k<5;k++){
+                上下文.填充样式=`rgb(${30+k*35},${140+k*20},${60+k*15})`;
+                上下文.开始路径();
+                上下文.moveTo(cx-h*(0.6),画布.高度/2+40);
+                上下文.lineTo(cx,画布.高度/2+40-h);
+                上下文.lineTo(cx+h*(0.6),画布.高度/2+40);
+                上下文.填充();
+                h-=35;
+            }
+            上下文.填充样式="#7b4428";
+            上下文.填充矩形(cx-22,画布.高度/2+40,44,70);
+        }
+
+        函数 循环(){
+            上下文.填充样式=“rgba(10,10,26,0.12)”;
+            上下文.填充矩形(0,0,画布.宽度,画布.高度);
+            drawTree();
+
+            星表.forEach(s=>{
+                s.更新();
+                s.绘制();
+            })
+
+            雪.forEach(s=>{
+                s.x += s.vx;
+                s.y += s.你们;
+                如果(s.y>画布.高度){
+                    s.y=0;
+                    s.x=数学.随机()*画布.宽度;
+                }
+                上下文.填充样式="#ffffff";
+                上下文.开始路径();
+                上下文.弧线(s.x,s.y,s.r,0,数学.PI*2);
+                上下文.填充();
+            })
+            requestAnimationFrame(循环);
+        }
+        循环();
+    </脚本>
+<身体
+</身体>
