@@ -5,8 +5,8 @@
 <title>圣诞树</title>
 <style>
 *{margin:0;padding:0}
-body{background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-canvas{display:block}
+body{background:#000;overflow:hidden}
+canvas{display:block;margin:0 auto}
 </style>
 </head>
 <body>
@@ -18,51 +18,71 @@ canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
 const particles = [];
-function Tree(x,y,height){
-    this.x=x;this.y=y;this.h=height;this.w=12;
-    this.draw=function(){
-        ctx.fillStyle='#2E8B57';
-        ctx.fillRect(this.x-this.w/2,this.y,this.w,this.h);
-    }
+
+// 画圣诞树（多层三角形树冠+树干）
+function drawTree(){
+    const cx = canvas.width / 2;
+    const baseY = canvas.height * 0.75;
+    // 三层三角树叶
+    ctx.fillStyle="#2E8B57";
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY - 180);
+    ctx.lineTo(cx - 140, baseY);
+    ctx.lineTo(cx + 140, baseY);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY - 280);
+    ctx.lineTo(cx - 100, baseY - 120);
+    ctx.lineTo(cx + 100, baseY - 120);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY - 360);
+    ctx.lineTo(cx - 60, baseY - 220);
+    ctx.lineTo(cx + 60, baseY - 220);
+    ctx.fill();
+
+    // 树干
+    ctx.fillStyle="#8B5A2B";
+    ctx.fillRect(cx - 22, baseY, 44, 70);
 }
-function Leaf(x,y,size,color){
-    this.x=x;this.y=y;this.size=size;this.color=color;
-    this.vx=(Math.random()-0.5)*0.6;
-    this.vy=Math.random()*0.4+0.15;
-    this.life=100;this.maxLife=100;
-    this.draw=function(){
-        ctx.globalAlpha=this.life/this.maxLife;
+
+// 飘落彩点
+function Snow(x,y,color){
+    this.x=x;this.y=y;
+    this.vx=(Math.random()-0.5)*0.4;
+    this.vy=Math.random()*0.3+0.15;
+    this.size=1+Math.random()*2;
+    this.color=color;
+    this.draw=()=>{
         ctx.fillStyle=this.color;
         ctx.fillRect(this.x,this.y,this.size,this.size);
     }
-    this.update=function(){
-        this.x+=this.vx;
-        this.y+=this.vy;
-        this.life--;
+    this.update=()=>{
+        this.x += this.vx;
+        this.y += this.vy;
+        if(this.y>canvas.height) this.y = -10;
     }
 }
-const tree = new Tree(canvas.width/2,canvas.height*0.45,canvas.height*0.35);
 
 function loop(){
-    // ✅ 彻底清屏！把画布全部擦掉，不会碎片叠加
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    tree.draw();
-    if(Math.random()<0.25){
-        const cx=canvas.width/2;
-        const range = canvas.height*0.35;
-        const rx = cx + (Math.random()-0.5)*range*0.7;
-        const ry = canvas.height*0.45 - Math.random()*range;
-        const cols=['#ff6b6b','#ffdd77','#fff','#87cefa'];
-        particles.push(new Leaf(rx,ry,2+Math.random()*2,cols[Math.floor(Math.random()*cols.length)]));
+    drawTree();
+    // 随机生成彩点
+    if(Math.random()<0.35){
+        const cols = ['#ff6b6b','#ffdd77','#fff','#87cefa'];
+        const pick = cols[Math.floor(Math.random()*cols.length)];
+        particles.push(new Snow(Math.random()*canvas.width, -5, pick));
     }
-    for(let i=particles.length-1;i>=0;i--){
-        particles[i].update();
-        particles[i].draw();
-        if(particles[i].life<=0) particles.splice(i,1);
+    for(let p of particles){
+        p.update();
+        p.draw();
     }
     requestAnimationFrame(loop);
 }
 loop();
+
 window.addEventListener('resize',()=>{
     canvas.width=window.innerWidth;
     canvas.height=window.innerHeight;
