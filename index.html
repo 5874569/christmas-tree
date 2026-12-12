@@ -5,7 +5,7 @@
 <title>圣诞树</title>
 <style>
 *{margin:0;padding:0}
-body{background:#000;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+body{background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 canvas{display:block}
 </style>
 </head>
@@ -19,48 +19,50 @@ canvas.height = window.innerHeight;
 
 const particles = [];
 function Tree(x,y,height){
-    this.x=x;this.y=y;this.h=height;this.w=120;this.color='#2E7D32';
-    this.draw=()=>{
-        ctx.fillStyle=this.color;
-        ctx.beginPath();
-        ctx.moveTo(this.x,this.y);
-        ctx.lineTo(this.x-this.w/2,this.y+this.h);
-        ctx.lineTo(this.x+this.w/2,this.y+this.h);
-        ctx.fill();
+    this.x=x;this.y=y;this.h=height;this.w=12;
+    this.draw=function(){
+        ctx.fillStyle='#2E8B57';
+        ctx.fillRect(this.x-this.w/2,this.y,this.w,this.h);
     }
 }
-const tree = new Tree(canvas.width/2,canvas.height*0.15,canvas.height*0.55);
-
-for(let i=0;i<300;i++){
-    particles.push({
-        x: Math.random()*canvas.width,
-        y: Math.random()*canvas.height,
-        vx: (Math.random()-0.5)*0.4,
-        vy: Math.random()*0.6+0.2,
-        r: Math.random()*1.2+0.3,
-        color: ['#fff','#ffd54f','#ff8a80','#80deea'][Math.floor(Math.random()*4)]
-    })
+function Leaf(x,y,size,color){
+    this.x=x;this.y=y;this.size=size;this.color=color;
+    this.vx=(Math.random()-0.5)*0.6;
+    this.vy=Math.random()*0.4+0.15;
+    this.life=100;this.maxLife=100;
+    this.draw=function(){
+        ctx.globalAlpha=this.life/this.maxLife;
+        ctx.fillStyle=this.color;
+        ctx.fillRect(this.x,this.y,this.size,this.size);
+    }
+    this.update=function(){
+        this.x+=this.vx;
+        this.y+=this.vy;
+        this.life--;
+    }
 }
+const tree = new Tree(canvas.width/2,canvas.height*0.45,canvas.height*0.35);
 
 function loop(){
-    ctx.fillStyle='rgba(0,0,0,0.04)';
-    ctx.fillRect(0,0,canvas.width,canvas.height);
+    // ✅ 彻底清屏！把画布全部擦掉，不会碎片叠加
+    ctx.clearRect(0,0,canvas.width,canvas.height);
     tree.draw();
-    particles.forEach(p=>{
-        ctx.fillStyle=p.color;
-        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-        ctx.fill();
-        p.x += p.vx;
-        p.y += p.vy;
-        if(p.y>canvas.height){
-            p.y=0;
-            p.x=Math.random()*canvas.width;
-        }
-    })
+    if(Math.random()<0.25){
+        const cx=canvas.width/2;
+        const range = canvas.height*0.35;
+        const rx = cx + (Math.random()-0.5)*range*0.7;
+        const ry = canvas.height*0.45 - Math.random()*range;
+        const cols=['#ff6b6b','#ffdd77','#fff','#87cefa'];
+        particles.push(new Leaf(rx,ry,2+Math.random()*2,cols[Math.floor(Math.random()*cols.length)]));
+    }
+    for(let i=particles.length-1;i>=0;i--){
+        particles[i].update();
+        particles[i].draw();
+        if(particles[i].life<=0) particles.splice(i,1);
+    }
     requestAnimationFrame(loop);
 }
 loop();
-
 window.addEventListener('resize',()=>{
     canvas.width=window.innerWidth;
     canvas.height=window.innerHeight;
