@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>圣诞树</title>
+<style>
+*{margin:0;padding:0}
+body{background:#000;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+function Tree(x,y,height){
+    this.x=x;this.y=y;this.h=height;this.w=120;this.color='#2E7D32';
+    this.draw=()=>{
+        ctx.fillStyle=this.color;
+        ctx.beginPath();
+        ctx.moveTo(this.x,this.y);
+        ctx.lineTo(this.x-this.w/2,this.y+this.h);
+        ctx.lineTo(this.x+this.w/2,this.y+this.h);
+        ctx.fill();
+    }
+}
+const tree = new Tree(canvas.width/2,canvas.height*0.15,canvas.height*0.55);
+
+for(let i=0;i<300;i++){
+    particles.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        vx: (Math.random()-0.5)*0.4,
+        vy: Math.random()*0.6+0.2,
+        r: Math.random()*1.2+0.3,
+        color: ['#fff','#ffd54f','#ff8a80','#80deea'][Math.floor(Math.random()*4)]
+    })
+}
+
+function loop(){
+    ctx.fillStyle='rgba(0,0,0,0.04)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    tree.draw();
+    particles.forEach(p=>{
+        ctx.fillStyle=p.color;
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+        p.x += p.vx;
+        p.y += p.vy;
+        if(p.y>canvas.height){
+            p.y=0;
+            p.x=Math.random()*canvas.width;
+        }
+    })
+    requestAnimationFrame(loop);
+}
+loop();
+
+window.addEventListener('resize',()=>{
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+})
+</script>
+</body>
+</html>
